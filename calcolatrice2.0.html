@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Calcolatrice</title>
+</head>
+<body>
+  <div>
+    <div>
+      <input type="text" disabled placeholder="0" id="calc">
+    </div>
+    <div id="container">
+      <div id="num">
+        <input type="button" value="1" class="b" onclick="aggiungi(1)">
+        <input type="button" value="2" class="b" onclick="aggiungi(2)">
+        <input type="button" value="3" class="b" onclick="aggiungi(3)">
+        <input type="button" value="4" class="b" onclick="aggiungi(4)">
+        <input type="button" value="5" class="b" onclick="aggiungi(5)">
+        <input type="button" value="6" class="b" onclick="aggiungi(6)">
+        <input type="button" value="7" class="b" onclick="aggiungi(7)">
+        <input type="button" value="8" class="b" onclick="aggiungi(8)">
+        <input type="button" value="9" class="b" onclick="aggiungi(9)">
+        <input type="button" value="0" class="b" onclick="aggiungi(0)">
+      </div>
+      <div id="op">
+        <input type="button" value="+" class="b" onclick="aggiungi('+')">
+        <input type="button" value="-" class="b" onclick="aggiungi('-')">
+        <input type="button" value="*" class="b" onclick="aggiungi('*')">
+        <input type="button" value="/" class="b" onclick="aggiungi('/')">
+        <input type="button" value="^2" class="b" onclick="aggiungi('^2')">
+        <input type="button" value="√" class="b" onclick="aggiungi('√')">
+        <input type="button" value="=" class="b" onclick="calcola()">
+      </div>
+    </div>
+  </div>
+
+<script>
+  let buffer = [];
+  let parsed = [];
+  let risultato = 0;
+  let mostra = "";
+  const operatori = ["+", "-", "*", "/", "^2", "√"];
+
+  function aggiungi(a) {
+    buffer.push(a);
+   
+    if (operatori.includes(a)) {
+      mostra = "";
+    } else {
+      mostra += a.toString();
+    }
+    document.getElementById("calc").value = mostra;
+  }
+
+  function parseBuffer() {
+    let n = "";
+    for (let i = 0; i < buffer.length; i++) {
+      if (!operatori.includes(buffer[i])) {
+        n += buffer[i].toString();
+        if (i == buffer.length - 1) {
+          parsed.push(parseFloat(n));
+        }
+      } else {
+        if (n !== "") {
+          parsed.push(parseFloat(n));
+          n = "";
+        }
+        parsed.push(buffer[i]);
+      }
+    }
+  }
+
+  function priorita() {
+    for (let i = 0; i < parsed.length; i++) {
+      if (parsed[i] == "^2") {
+        let n = parsed[i - 1] ** 2;
+        parsed.splice(i - 1, 2, n);
+        i--;
+      } else if (parsed[i] == "√") {
+        if (typeof parsed[i - 1] == "number") {
+          let n = Math.sqrt(parsed[i - 1]);
+          parsed.splice(i - 1, 2, n);
+          i--;
+        } else if (typeof parsed[i + 1] == "number") {
+          let n = Math.sqrt(parsed[i + 1]);
+          parsed.splice(i, 2, n);
+        }
+      }
+    }
+
+    for (let i = 0; i < parsed.length; i++) {
+      if (parsed[i] == "*" || parsed[i] == "/") {
+        let n;
+        if (parsed[i] == "*") {
+          n = parsed[i - 1] * parsed[i + 1];
+        } else {
+          n = parsed[i - 1] / parsed[i + 1];
+        }
+        parsed.splice(i - 1, 3, n);
+        i--;
+      }
+    }
+  }
+
+  function calcola() {
+    parseBuffer();
+    priorita();
+
+    if (parsed.length === 0) return;
+
+    // Parte corretta: accumula da sinistra a destra i + e -
+    risultato = typeof parsed[0] === "number" ? parsed[0] : 0;
+
+    for (let i = 1; i < parsed.length; i++) {
+      if (parsed[i] === "+") {
+        risultato += parsed[i + 1];
+        i++;
+      } else if (parsed[i] === "-") {
+        risultato -= parsed[i + 1];
+        i++;
+      }
+    }
+
+    document.getElementById("calc").value = risultato;
+    buffer = [];
+    parsed = [];
+    risultato = 0;
+    mostra = "";
+  }
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
